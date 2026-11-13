@@ -152,7 +152,7 @@ def trial_balance_ui():
         # Detect relevant columns including adjustments and adjusted balances
         def detect_cols(df):
             cols = {str(col).lower().strip(): col for col in df.columns}
-            def find_col(target_names):
+            def find_exact_or_partial(target_names):
                 for name in target_names:
                     if name in cols:
                         return cols[name]
@@ -162,15 +162,16 @@ def trial_balance_ui():
                             return cols[c]
                 return None
             return {
-                "account": find_col(["account name", "account description", "description", "name", "account"]),
-                "unadj_debit": find_col(["unadjusted debit", "unadj debit"]),
-                "unadj_credit": find_col(["unadjusted credit", "unadj credit"]),
+                "account_code": find_exact_or_partial(["account code", "code", "acc code", "acc no", "account no"]), 
+                "account": find_exact_or_partial(["account name", "account description", "description", "name", "account"]),
+                "unadj_debit": find_exact_or_partial(["unadjusted debit", "unadj debit", "debit", "dr"]),
+                "unadj_credit": find_exact_or_partial(["unadjusted credit", "unadj credit", "credit", "cr"]),
                 
-                "adj_debit": find_col(["adjustments debit", "adj debit"]),
-                "adj_credit": find_col(["adjustments credit", "adj credit"]),
+                "adj_debit": find_exact_or_partial(["adjustments debit", "adj debit"]),
+                "adj_credit": find_exact_or_partial(["adjustments credit", "adj credit"]),
                 
-                "adj_bal_debit": find_col(["adjusted debit", "adj debit"]),
-                "adj_bal_credit": find_col(["adjusted credit", "adj credit"]),
+                "adj_bal_debit": find_exact_or_partial(["adjusted debit", "final debit"]),
+                "adj_bal_credit": find_exact_or_partial(["adjusted credit", "final credit"]),
             }
                 
         cols = detect_cols(df)
@@ -189,14 +190,19 @@ def trial_balance_ui():
         if cols["adj_bal_debit"] and cols["adj_bal_credit"]:
             df["Adjusted_Debit"] = df["AdjBal_Debit"]
             df["Adjusted_Credit"] = df["AdjBal_Credit"]
-        else:
+        elif cols["adj_debit"] or cols["adj_credit"]:
             df["Adjusted_Debit"] = df["Unadj_Debit"] + df["Adj_Debit"]
             df["Adjusted_Credit"] = df["Unadj_Credit"] + df["Adj_Credit"]
+        else:
+            df["Adjusted_Debit"] = df["Unadj_Debit"]
+            df["Adjusted_Credit"] = df["Unadj_Credit"]
+            
+        
        
         account_col = cols["account"]
                 # Filter out invalid accounts
         if not account_col:
-            account_col = "Account Description"
+            account_col = "Account Name"
             df[account_col] = "[UNMAPPED / MISSING ACCOUNT NAME]"
         df[account_col] = df[account_col].apply(
             lambda x: "[UNMAPPED / MISSING ACCOUNT NAME]" if pd.isna(x) or str(x).strip().strip() == "" else str(x).strip()
@@ -239,7 +245,7 @@ def trial_balance_ui():
             "Adjusted_Credit": "sum",
             "Net_Balance": "sum"
         })
-        summary_df.columns = [account_col, "Adjusted Debit", "Adjusted Credit", "Net Balance"]
+        summary_df.columns = ["Account Name", "Adjusted Debit", "Adjusted Credit", "Net Balance"]
             
         
         #display raw data table inside an expander box    

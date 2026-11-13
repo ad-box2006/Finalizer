@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 
 logging.basicConfig(level=logging.INFO)
 st.set_page_config(
-    page_title="Finalizer",
+    page_title="Finalizer | SA Trial Balance Analyzer",
     page_icon="asset.jpg",
     layout="centered",
     initial_sidebar_state="expanded"
