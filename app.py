@@ -173,7 +173,7 @@ def sidebar_paywall_ui(status: dict):
             key=f"app_sidebar_email",
         )
         if email_in.strip().lower() != st.session_state.user_email and "@" in email_in:
-            _sync_from_sheet(email_in)
+            paywall._sync_from_sheet(email_in)
             st.rerun()
         
         st.link_button("5 Credits — R300", paywall._payfast_url("pack_5"), use_container_width=True)
