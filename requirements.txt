@@ -5,3 +5,5 @@ fpdf
 numpy
 pandas
 requests
+gspread
+google-auth

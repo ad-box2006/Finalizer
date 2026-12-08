@@ -152,6 +152,7 @@ def privacy_and_data_control_ui():
     st.markdown("[Privacy policy](#) | [Terms of Service](#)")
 #_______________________________________________________________________________________________
 def sidebar_paywall_ui(status: dict):
+    paywall._init_state()
     free_left = status.get("free_left", 0)
     paid_left = status.get("paid_left", 0)
     total_left = free_left + paid_left
@@ -164,6 +165,17 @@ def sidebar_paywall_ui(status: dict):
         else:
             st.warning(f"**0 uses left** - Free download limit reached. Top up via PayFast or redeem a voucher.")
         st.info("Note: our PayFast account is still under verification so payments are currently on hold\nusers have 3 downloads to test drive.")
+        
+        email_in = st.text_input(
+            "Account Email (saves credits across restarts)",
+            value=st.session_state.user_email,
+            placeholder="you@firm.co.za",
+            key=f"app_sidebar_email",
+        )
+        if email_in.strip().lower() != st.session_state.user_email and "@" in email_in:
+            _sync_from_sheet(email_in)
+            st.rerun()
+        
         st.link_button("5 Credits — R300", paywall._payfast_url("pack_5"), use_container_width=True)
         st.link_button("50 Credits — R650", paywall._payfast_url("pack_50"), use_container_width=True)
         
@@ -177,7 +189,10 @@ def sidebar_paywall_ui(status: dict):
                 apply_btn = st.form_submit_button("Redeem Voucher")
                 if apply_btn:
                     code = code_input.strip().upper()
-                    if not code:
+                    if not st.session_state.user_email:
+                        st.warning("Enter your Account Email above first so your credits are saved.")
+
+                    elif not code:
                         st.warning("Enter a Voucher code first.")
                     elif code in st.session_state.redeemed_codes:
                         st.error("This voucher code has already been redeemed.")
@@ -185,6 +200,7 @@ def sidebar_paywall_ui(status: dict):
                         credits = promo_codes[code]
                         st.session_state.redeemed_codes.add(code)
                         st.session_state.paid_credits += credits
+                        paywall._persist_current_user()
                         st.success(f"Voucher applied! Added {credits} credits.")
                         st.rerun()
                     else:
@@ -238,6 +254,7 @@ def main_app_ui():
     st.markdown("---")
 #Initializes session state variables and builds the apllication layout    
 def main():
+    paywall._init_state()
     if "user_consent_time" not in st.session_state:
         st.session_state.user_consent_time = None
     if "current_user" not in st.session_state:
