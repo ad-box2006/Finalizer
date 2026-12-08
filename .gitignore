@@ -1,0 +1,9 @@
+.streamlit/secrets.toml
+secrets.toml
+users_credits.json
+users_credits.json.tmp
+directory_registry.json
+user_database_profiles.json
+__pycache__/
+*.pyc
+.env
