@@ -17,7 +17,7 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded"
 )
-@st.cache_data(show_spinner=False)
+
 def inject_styles():
     st.markdown("""
         <style>
@@ -125,16 +125,17 @@ def inject_styles():
             background-color: blue !important;
             color: #ffffff !important;
         }
-        [data-testid="stAlert"],
-        div[data-baseweb="notification"] {
-            background-color: rgba(30, 41, 59, 0.92) !important;
-            border: 1px solid rgba(148, 163, 184, 0.28) !important;
+        div[data-testid="stAlert"],
+        div[data-testid="stAlert"] > div,
+        div[data-baseweb="stNotification"],
+        div[data-baseweb="notification"],{
+            background-color: #162033 !important;
+            border: 1px solid #283856 !important;
             border-radius: 10px !important;
+            color: #f8fafc !important;
         }
-        [data-testid="stAlert"] p,
-        [data-testid="stAlert"] span,
-        [data-testid="stAlert"] li,
-        [data-testid="stAlert"] strong,
+        div[data-testid="stAlert"] *,
+        div[data-baseweb="stNotification"] *,
         div[data-baseweb="notification"] * {
             color: #f8fafc !important;
         }
