@@ -125,6 +125,20 @@ def inject_styles():
             background-color: blue !important;
             color: #ffffff !important;
         }
+        [data-testid="stAlert"],
+        div[data-baseweb="notification"] {
+            background-color: rgba(30, 41, 59, 0.92) !important;
+            border: 1px solid rgba(148, 163, 184, 0.28) !important;
+            border-radius: 10px !important;
+        }
+        [data-testid="stAlert"] p,
+        [data-testid="stAlert"] span,
+        [data-testid="stAlert"] li,
+        [data-testid="stAlert"] strong,
+        div[data-baseweb="notification"] * {
+            color: #f8fafc !important;
+        }
+
         </style>
     """, unsafe_allow_html=True)
 
@@ -150,7 +164,7 @@ def sidebar_paywall_ui(status: dict):
             st.info(f"**{label_text}** ({free_left} free, {paid_left} paid)")
         else:
             st.warning(f"**0 uses left** - Free download limit reached. Top up via PayFast or redeem a voucher.")
-        st.info("Note: our Payfast account is still under verification so payments are currently on hold\nusers have 3 downloads to test drive.")
+        st.info("Note: our PayFast account is still under verification so payments are currently on hold\nusers have 3 downloads to test drive.")
         st.link_button("5 Credits — R300", paywall._payfast_url("pack_5"), use_container_width=True)
         st.link_button("50 Credits — R650", paywall._payfast_url("pack_50"), use_container_width=True)
         
