@@ -126,18 +126,16 @@ def inject_styles():
             color: #ffffff !important;
         }
         div[data-testid="stAlert"],
-        div[data-testid="stAlert"] > div,
-        div[data-baseweb="stNotification"],
-        div[data-baseweb="notification"],{
-            background-color: #162033 !important;
-            border: 1px solid #283856 !important;
+        section[data-testid="stSidebar"] div[data-testid="stAlert"] {
+            background-color: #172033 !important;
+            border: 1px solid #35507a !important;
             border-radius: 10px !important;
-            color: #f8fafc !important;
+            color: #e5eef8 !important;
         }
         div[data-testid="stAlert"] *,
-        div[data-baseweb="stNotification"] *,
-        div[data-baseweb="notification"] * {
-            color: #f8fafc !important;
+        section[data-testid="stSidebar"] div[data-testid="stAlert"] * {
+            color: #e5eef8 !important;
+            background-color: transparent !important;
         }
 
         </style>
