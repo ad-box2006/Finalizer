@@ -90,16 +90,30 @@ def trial_balance_ui():
         
     uploaded_file = st.file_uploader("Upload your trial balance file", type=["csv", "xlsx", "xls"], key="tb_uploader")
     
-    if not uploaded_file:
-        st.info("Please upload a trial balance file (CSV or Excel).")
+    use_sample = st.button("Try with sample data")
+    if use_sample:
+        file_path = "Trial-Balance-Worksheet-Template-1-1.xlsx"
+        with open(file_path, "rb") as f:
+            file_bytes = f.read()
+            
+        file_name = file_path
+        file_size = len(file_bytes)
+    elif uploaded_file:
+        file_bytes = uploaded_file.read()
+        file_name = uploaded_file.name
+        file_size = uploaded_file.size
+    else:        
+        st.info("Please upload a trial balance file (CSV or Excel)\nor click **Try with sample data**.")
         return
-    if uploaded_file.size > 10 * 1024 * 1024:
+    
+    if file_size > 10 * 1024 * 1024:
         st.error("file exceeds 10mb limit. Please upload a smaller document.")
         return
     
     with st.spinner("Processing file..."):
-        file_bytes = uploaded_file.read()
-        df_raw, sheet_name = load_trial_balance_file(file_bytes, uploaded_file.name)
+        
+        df_raw, sheet_name = load_trial_balance_file(file_bytes, file_name)
+        
         if df_raw is None:
             st.error(f"Failed to read file: {sheet_name}")
             return
@@ -120,7 +134,7 @@ def trial_balance_ui():
                 header_row_idx = idx
                 break
         try:
-            if uploaded_file.name.lower().endswith(".csv"):
+            if file_name.lower().endswith(".csv"):
                 df = pd.read_csv(BytesIO(file_bytes), skiprows=header_row_idx)
             else:
                 df = pd.read_excel(BytesIO(file_bytes), sheet_name=sheet_name, skiprows=header_row_idx)
